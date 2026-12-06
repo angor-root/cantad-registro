@@ -42,14 +42,9 @@ main{position:relative;z-index:2;min-height:100svh;display:grid;place-items:cent
 .rise{opacity:0;transform:translateY(12px);animation:rise .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 90ms + 150ms)}
 @keyframes rise{to{opacity:1;transform:none}}
 
-.icon{width:84px;height:84px;border-radius:20px;opacity:0;
-  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 16px 40px -16px rgba(66,165,245,.45);
-  animation:pop .65s cubic-bezier(.34,1.4,.64,1) .1s forwards,breathe 4.4s ease-in-out 1.2s infinite}
 @keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
-@keyframes breathe{50%{transform:scale(1.03)}}
 
 h1,h2,.fact{font-size:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.1}
-h1{margin-top:28px}
 .lead{font-size:var(--body);color:var(--muted);margin-top:10px}
 .verse{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;color:var(--muted);margin-top:28px}
 .verse span{font-family:R,Roboto,sans-serif;font-style:normal;font-size:var(--small);display:block;margin-top:6px}
@@ -113,25 +108,9 @@ h2{font-size:34px}
 .foot b{color:var(--text);font-weight:500}
 .foot button{background:none;border:0;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:8px}
 
-/* Variantes de logo (?v=a|b|c|d). Sin parámetro: ícono actual */
 @font-face{font-family:CG;font-weight:600;font-display:swap;src:url(assets/fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-.book,.note{display:none}
-.book{width:148px;aspect-ratio:1;position:relative;opacity:0;
-  background:url(assets/book.png) center/contain no-repeat;
-  -webkit-mask:url(assets/book.png) center/contain no-repeat;mask:url(assets/book.png) center/contain no-repeat;
-  animation:pop .65s cubic-bezier(.34,1.4,.64,1) .1s forwards,breathe 4.4s ease-in-out 1.2s infinite}
 .note{height:96px;width:auto;opacity:0;animation:pop .65s cubic-bezier(.34,1.4,.64,1) .1s forwards}
-[data-v] .icon{display:none}
-[data-v=a] .book,[data-v=c] .book{display:block}
-[data-v=a] h1,[data-v=c] h1{display:none}
-[data-v=a] .lead,[data-v=c] .lead{margin-top:28px}
-[data-v=b] .note,[data-v=d] .note{display:block}
-[data-v=d] h1{font-family:CG,Georgia,serif;font-weight:600;font-size:56px;letter-spacing:0;margin-top:20px}
-/* c: un destello de luz recorre el libro una vez, recortado a su forma */
-[data-v=c] .book::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(105deg,transparent 35%,rgba(66,165,245,.7) 50%,transparent 65%) no-repeat;
-  background-size:300% 100%;background-position:120% 0;animation:sheen 2.2s ease-in-out .9s forwards}
-@keyframes sheen{to{background-position:-20% 0}}
+h1{font-family:CG,Georgia,serif;font-weight:600;font-size:56px;letter-spacing:0;margin-top:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
 </style>
 </head>
@@ -140,9 +119,7 @@ h2{font-size:34px}
 <main>
   <!-- 1. Registro -->
   <section class="view" id="v-form">
-    <img class="icon" src="assets/icon.png" alt="Ícono de Cantad" width="84" height="84">
-    <div class="book" role="img" aria-label="Cantad Himnos"></div>
-    <img class="note" src="assets/note.png" alt="" width="166" height="256">
+    <img class="note" src="assets/note.png" alt="Cantad" width="166" height="256">
     <h1 class="rise" style="--d:1">Cantad</h1>
     <p class="lead rise" style="--d:2">Tus himnarios, en tu bolsillo.</p>
     <p class="verse rise" style="--d:3">«Cantad a Jehová cántico nuevo; cantad a Jehová, toda la tierra.»<span>Salmo 96:1</span></p>
@@ -204,8 +181,6 @@ h2{font-size:34px}
 </div>
 
 <script>
-const V = new URLSearchParams(location.search).get('v');
-if (/^[abcd]$/.test(V)) document.documentElement.dataset.v = V;
 // URL /exec del Apps Script. Vacía = vista previa: no envía nada.
 const SCRIPT_URL = '';
 const GMAIL = /^[a-z0-9](?:[a-z0-9.+_-]*[a-z0-9])?@gmail\.com$/;
