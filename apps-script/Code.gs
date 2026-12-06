@@ -72,6 +72,12 @@ function enviarPendientes() {
   }
 }
 
+/** Mismo truco que la web: abre Google ya con la cuenta registrada. */
+function conCuenta_(url, email) {
+  return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(email) +
+    '&continue=' + encodeURIComponent(url + '?authuser=' + encodeURIComponent(email));
+}
+
 function enviar_(email) {
   MailApp.sendEmail({
     to: email,
@@ -87,9 +93,9 @@ function textoPlano_(email) {
     'Gracias por registrarte en Cantad.',
     '',
     'Sigue estos tres pasos con tu cuenta ' + email + ':',
-    '1. Únete: ' + LINKS.grupo,
-    '2. Activa tu acceso: ' + LINKS.activar,
-    '3. Instala Cantad: ' + LINKS.instalar,
+    '1. Únete: ' + conCuenta_(LINKS.grupo, email),
+    '2. Activa tu acceso: ' + conCuenta_(LINKS.activar, email),
+    '3. Instala Cantad (revisa que Play Store use ' + email + '): ' + LINKS.instalar,
     '',
     'Por ahora Cantad está disponible solo para Android.',
   ].join('\n');
@@ -116,9 +122,9 @@ function html_(email) {
     </td></tr>
     <tr><td style="padding:20px 28px 8px">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo».', LINKS.grupo, 'Unirme')}
-        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', LINKS.activar, 'Activar')}
-        ${paso(3, 'Instala Cantad', 'Se abre Play Store. Toca «Instalar».', LINKS.instalar, 'Instalar')}
+        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo».', conCuenta_(LINKS.grupo, email), 'Unirme')}
+        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', conCuenta_(LINKS.activar, email), 'Activar')}
+        ${paso(3, 'Instala Cantad', 'En Play Store, revisa que arriba esté tu cuenta ' + email + ' y toca «Instalar».', LINKS.instalar, 'Instalar')}
       </table>
     </td></tr>
     <tr><td style="padding:8px 28px 32px;text-align:center;font:400 13px/1.5 Roboto,Arial,sans-serif;color:#9AA0A6">
