@@ -1,7 +1,8 @@
 /**
  * Cantad: registro por QR.
- * Pegar en Extensiones → Apps Script de una Google Sheet.
- * 1) Ejecutar `setup` una vez (pide permisos). 2) Implementar como app web:
+ * Sirve pegado en un proyecto suelto (script.google.com) o dentro de una Sheet.
+ * 1) Ejecutar `setup` una vez (pide permisos; si no hay Sheet, crea "Cantad registros"
+ *    en tu Drive y muestra su enlace en el registro). 2) Implementar como app web:
  *    Ejecutar como "Yo", acceso "Cualquier usuario". 3) La URL /exec va en SCRIPT_URL de index.html.
  */
 
@@ -15,8 +16,19 @@ const GMAIL = /^[a-z0-9](?:[a-z0-9.+_-]*[a-z0-9])?@gmail\.com$/;
 const HOJA = 'Registros';
 const COL = { fecha: 1, email: 2, estado: 3 }; // estado: Enviado | Pendiente
 
+function libro_() {
+  const activo = SpreadsheetApp.getActive(); // existe solo si el script está dentro de una Sheet
+  if (activo) return activo;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const nuevo = SpreadsheetApp.create('Cantad registros');
+  props.setProperty('SHEET_ID', nuevo.getId());
+  return nuevo;
+}
+
 function hoja_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = libro_();
   return ss.getSheetByName(HOJA) || ss.insertSheet(HOJA);
 }
 
@@ -27,6 +39,7 @@ function setup() {
   sh.setFrozenRows(1);
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('enviarPendientes').timeBased().everyHours(1).create();
+  console.log('Listo. Tu hoja de registros: ' + libro_().getUrl());
 }
 
 /** Recibe el formulario de la web. Nunca falla hacia el usuario: el acceso no depende de esto. */
