@@ -122,8 +122,8 @@ function html_(email) {
     </td></tr>
     <tr><td style="padding:20px 28px 8px">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo».', conCuenta_(LINKS.grupo, email), 'Unirme')}
-        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', conCuenta_(LINKS.activar, email), 'Activar')}
+        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo» y confírmalo en la ventana que aparece.', conCuenta_(LINKS.grupo, email), 'Unirme')}
+        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador». Si dice que no está disponible, espera un minuto y vuelve a intentarlo.', conCuenta_(LINKS.activar, email), 'Activar')}
         ${paso(3, 'Instala Cantad', 'En Play Store, revisa que arriba esté tu cuenta ' + email + ' y toca «Instalar».', LINKS.instalar, 'Instalar')}
       </table>
     </td></tr>
