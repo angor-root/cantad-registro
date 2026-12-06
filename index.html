@@ -1,3 +1,265 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cantad</title></head>
-<body style="font-family:system-ui;text-align:center;padding:4rem 1rem"><h1>Cantad</h1><p>Muy pronto.</p></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Cantad</title>
+<meta name="description" content="Tus himnarios, en tu bolsillo. Regístrate con tu Gmail e instala Cantad.">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Cormorant;font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2")}
+
+:root{
+  --accent:#42A5F5;
+  --text:#F5F5F7;
+  --muted:rgba(245,245,247,.56);
+  --faint:rgba(245,245,247,.32);
+  --glass:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.10);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#000;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100svh}
+
+/* Fondo: luz azul que respira, muy tenue */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;will-change:transform}
+.aurora i:nth-child(1){width:70vmax;height:70vmax;left:-25vmax;top:-35vmax;background:radial-gradient(circle,rgba(66,165,245,.55),transparent 65%);animation:drift1 18s var(--ease) infinite alternate}
+.aurora i:nth-child(2){width:60vmax;height:60vmax;right:-30vmax;top:10vh;background:radial-gradient(circle,rgba(120,140,255,.28),transparent 65%);animation:drift2 22s var(--ease) infinite alternate}
+.aurora i:nth-child(3){width:80vmax;height:50vmax;left:-10vmax;bottom:-35vmax;background:radial-gradient(circle,rgba(66,165,245,.22),transparent 65%);animation:drift1 26s var(--ease) infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
+@keyframes drift2{to{transform:translate(-6vmax,8vmax) scale(.94)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+main{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;
+  padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom))}
+.view{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.view[hidden]{display:none}
+
+/* Entrada escalonada */
+.rise{opacity:0;transform:translateY(18px);filter:blur(8px);animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--d,0) * 110ms + 120ms)}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+
+.icon{width:88px;height:88px;border-radius:22px;opacity:0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 20px 60px -10px rgba(66,165,245,.65);
+  animation:pop .65s cubic-bezier(.34,1.4,.64,1) .1s forwards,breathe 4.4s ease-in-out 1.2s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes breathe{50%{transform:scale(1.03)}}
+
+h1{font-size:clamp(48px,15vw,64px);font-weight:700;letter-spacing:-.045em;line-height:1.05;margin-top:28px;
+  background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;line-height:1.4;color:var(--muted);margin-top:12px;letter-spacing:-.01em;font-weight:500}
+.lead b{color:var(--text);font-weight:600}
+.verse{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:19px;color:var(--faint);margin-top:22px;line-height:1.35}
+.verse span{display:block;font-size:15px;margin-top:4px}
+
+/* Tarjeta de vidrio */
+.card{width:100%;margin-top:36px;padding:8px;border-radius:24px;background:var(--glass);
+  border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 80px -30px rgba(0,0,0,.8)}
+.field{display:flex;align-items:center;gap:10px;padding:0 16px;height:56px;border-radius:17px;background:rgba(0,0,0,.35);transition:box-shadow .3s}
+.field:focus-within{box-shadow:0 0 0 1.5px rgba(66,165,245,.6)}
+.field svg{flex:none;opacity:.45}
+input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text);font:500 17px Inter,system-ui,sans-serif;letter-spacing:-.01em}
+input::placeholder{color:var(--faint)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;margin-top:8px;border:0;border-radius:17px;cursor:pointer;
+  background:#fff;color:#000;font:600 17px Inter,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;
+  transition:transform .2s var(--ease),opacity .2s,background .3s,color .3s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.hint{min-height:20px;margin-top:14px;font-size:14px;color:var(--faint);transition:color .3s}
+.hint.err{color:#FF8A80}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* Interludio */
+#interlude{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
+#interlude[hidden]{display:none}
+.fact{grid-area:1/1;padding:0 28px;text-align:center;font-size:clamp(36px,11vw,56px);font-weight:700;letter-spacing:-.045em;line-height:1.05;opacity:0}
+.fact small{display:block;margin-top:12px;font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--muted)}
+.fact.on{animation:fact 1.5s var(--ease) forwards}
+@keyframes fact{0%{opacity:0;transform:scale(.94);filter:blur(12px)}25%,70%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:scale(1.04);filter:blur(12px)}}
+.leave{animation:leave .6s var(--ease) forwards}
+@keyframes leave{to{opacity:0;transform:scale(.96);filter:blur(10px)}}
+
+/* Pasos */
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h2{font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:10px}
+.sub{font-size:16px;color:var(--muted);margin-top:10px;line-height:1.45}
+.steps{list-style:none;width:100%;margin-top:28px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.step{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.step-body,.num{transition:opacity .5s var(--ease)}
+.step.locked .step-body,.step.locked .num{opacity:.38}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;
+  background:rgba(255,255,255,.1);transition:background .4s,color .4s,opacity .5s}
+.step.done .num{background:var(--accent);color:#000}
+.step-body{flex:1;min-width:0}
+.step h3{font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:30px}
+.step p{font-size:14px;color:var(--muted);line-height:1.45;margin-top:2px}
+.step p b{color:var(--text);font-weight:500}
+.step .btn{height:48px;margin-top:14px;font-size:16px;border-radius:14px}
+.step.locked .btn{background:rgba(255,255,255,.12);color:var(--muted);pointer-events:none}
+.step.done .btn{background:rgba(255,255,255,.1);color:var(--text)}
+.wait{height:3px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden;display:none}
+.wait i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
+.step.waiting .wait{display:block}
+.step.waiting .wait i{animation:fill var(--wait,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.foot{font-size:13px;color:var(--faint);margin-top:22px;line-height:1.55}
+.foot b{color:var(--muted);font-weight:500}
+.foot button{background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:6px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main>
+  <!-- 1. Registro -->
+  <section class="view" id="v-form">
+    <img class="icon" src="assets/icon.png" alt="Ícono de Cantad" width="88" height="88">
+    <h1 class="rise" style="--d:1">Cantad</h1>
+    <p class="lead rise" style="--d:2">Tus himnarios, <b>en tu bolsillo.</b></p>
+    <p class="verse rise" style="--d:3">«Cantad a Jehová cántico nuevo; cantad a Jehová, toda la tierra.»<span>Salmo 96:1</span></p>
+
+    <form class="card rise" style="--d:4" id="form" novalidate>
+      <label class="field">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="tu.nombre@gmail.com" aria-label="Tu Gmail">
+      </label>
+      <button class="btn" id="go" type="submit">Obtener Cantad</button>
+    </form>
+    <p class="hint rise" style="--d:5" id="hint" aria-live="polite">Usa el Gmail con el que entras a Play Store.</p>
+  </section>
+
+  <!-- 2. Pasos -->
+  <section class="view" id="v-steps" hidden>
+    <p class="eyebrow rise" style="--d:0">Casi listo</p>
+    <h2 class="rise" style="--d:1">Tu acceso, en tres toques.</h2>
+    <p class="sub rise" style="--d:2">Síguelos en orden. Toma menos de un minuto.</p>
+
+    <ol class="steps">
+      <li class="step rise" style="--d:3">
+        <span class="num">1</span>
+        <div class="step-body">
+          <h3>Únete a Cantad</h3>
+          <p>Se abre Google Groups. Toca <b>«Unirse al grupo»</b>.</p>
+          <a class="btn" target="_blank" rel="noopener" href="https://groups.google.com/g/cantad-testers">Unirme</a>
+        </div>
+      </li>
+      <li class="step locked rise" style="--d:4">
+        <span class="num">2</span>
+        <div class="step-body">
+          <h3>Activa tu acceso</h3>
+          <p>Toca <b>«Convertirse en verificador»</b>.</p>
+          <div class="wait"><i></i></div>
+          <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/apps/testing/com.dexah.cantad">Activar</a>
+        </div>
+      </li>
+      <li class="step locked rise" style="--d:5">
+        <span class="num">3</span>
+        <div class="step-body">
+          <h3>Instala Cantad</h3>
+          <p>Se abre Play Store. Toca <b>«Instalar»</b>.</p>
+          <div class="wait"><i></i></div>
+          <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.dexah.cantad">Instalar</a>
+        </div>
+      </li>
+    </ol>
+
+    <p class="foot rise" style="--d:6">También te enviamos estos enlaces a <b id="sent-to"></b>.<br>Entra con esa misma cuenta en Play Store.<br><button type="button" id="reset">Usar otro Gmail</button></p>
+  </section>
+</main>
+
+<div id="interlude" hidden>
+  <p class="fact">2.122 himnos.<small>En un solo lugar.</small></p>
+  <p class="fact">Español y quechua.<small>Tus himnarios, lado a lado.</small></p>
+  <p class="fact">Sin internet.<small>Siempre contigo.</small></p>
+</div>
+
+<script>
+// URL /exec del Apps Script. Vacía = vista previa: no envía nada.
+const SCRIPT_URL = '';
+const GMAIL = /^[a-z0-9](?:[a-z0-9.+_-]*[a-z0-9])?@gmail\.com$/;
+const WAIT_MS = 6000; // margen para que Google registre la unión al grupo antes de activar
+const KEY = 'cantad-registro';
+
+const $ = s => document.querySelector(s);
+const steps = [...document.querySelectorAll('.step')];
+let state = JSON.parse(localStorage.getItem(KEY) || '{}'); // {email, done:[i...]}
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function render() {
+  const done = state.done || [];
+  steps.forEach((el, i) => {
+    el.classList.toggle('done', done.includes(i));
+    if (!el.classList.contains('waiting')) el.classList.toggle('locked', i > 0 && !done.includes(i - 1));
+  });
+}
+
+function showSteps(animate) {
+  $('#v-form').hidden = true;
+  $('#sent-to').textContent = state.email;
+  const v = $('#v-steps'); v.hidden = false;
+  if (!animate) v.querySelectorAll('.rise').forEach(e => e.style.animationDelay = '0ms');
+  render();
+}
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = $('#email').value.trim().toLowerCase();
+  const hint = $('#hint');
+  if (!GMAIL.test(email)) {
+    hint.textContent = email.includes('@') ? 'Tiene que ser una cuenta @gmail.com' : 'Escribe tu Gmail completo';
+    hint.classList.add('err');
+    const f = $('#form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    return;
+  }
+  $('#go').disabled = true;
+  state = { email, done: [] }; save();
+
+  // no-cors: Apps Script no responde con CORS; el registro nunca bloquea el acceso.
+  if (SCRIPT_URL) fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email }) }).catch(() => {});
+
+  $('#v-form').classList.add('leave');
+  setTimeout(playInterlude, 550);
+});
+
+function playInterlude() {
+  $('#v-form').hidden = true;
+  const box = $('#interlude'); box.hidden = false;
+  const facts = [...box.children];
+  const gap = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300;
+  facts.forEach((f, i) => setTimeout(() => f.classList.add('on'), i * gap));
+  setTimeout(() => { box.hidden = true; showSteps(true); }, facts.length * gap + (gap && 300));
+}
+
+steps.forEach((el, i) => el.querySelector('.btn').addEventListener('click', () => {
+  state.done = [...new Set([...(state.done || []), i])]; save();
+  const next = steps[i + 1];
+  if (!next || !next.classList.contains('locked')) return render();
+  next.style.setProperty('--wait', WAIT_MS + 'ms');
+  next.classList.add('waiting');
+  render();
+  setTimeout(() => { next.classList.remove('waiting', 'locked'); render(); }, WAIT_MS);
+}));
+
+$('#reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
+
+if (state.email) showSteps(false);
+</script>
+</body>
+</html>
