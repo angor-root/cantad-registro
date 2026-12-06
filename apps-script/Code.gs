@@ -115,32 +115,35 @@ function textoPlano_(email) {
 }
 
 function html_(email) {
-  const paso = (n, titulo, texto, url, boton) => `
-    <tr><td style="padding:0 0 12px">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #E6E6E8;border-radius:16px">
-        <tr><td style="padding:18px 20px">
-          <div style="font:700 16px Roboto,Arial,sans-serif;color:#111">${n}. ${titulo}</div>
-          <div style="font:400 14px/1.5 Roboto,Arial,sans-serif;color:#5F6368;margin-top:4px">${texto}</div>
-          <a href="${url}" style="display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#1E88E5;border:1px solid #1E88E5;color:#ffffff;text-decoration:none;font:700 15px Roboto,Arial,sans-serif">${boton}</a>
+  // Mismo lenguaje que la web: fondo negro plano, "d" blanca, título serif, tarjetas grises y botones a todo el ancho.
+  // Fondo oscuro desde el diseño: así Gmail no lo invierte en modo oscuro y se ve igual en ambos modos.
+  const sans = "Roboto,'Helvetica Neue',Arial,sans-serif";
+  const paso = (n, titulo, texto, url, boton, principal) => `
+    <tr><td style="padding:0 0 10px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#1A1A1C" style="background:#1A1A1C;border:1px solid #2A2A2D;border-radius:20px">
+        <tr><td style="padding:18px">
+          <div style="font:700 17px ${sans};color:#FFFFFF">${n}&nbsp;&nbsp;${titulo}</div>
+          <div style="font:400 15px/1.45 ${sans};color:#A3A3A8;margin-top:4px">${texto}</div>
+          <a href="${url}" style="display:block;margin-top:14px;padding:14px 0;border-radius:14px;text-align:center;text-decoration:none;font:700 16px ${sans};${principal ? 'background:#FFFFFF;color:#000000' : 'background:#2E2E31;color:#FFFFFF'}">${boton}</a>
         </td></tr>
       </table>
     </td></tr>`;
   return `
-<div style="background:#F5F5F7;padding:32px 16px">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background:#fff;border-radius:24px">
-    <tr><td style="padding:36px 28px 8px;text-align:center">
-      <img src="${SITE}/assets/apple-touch-icon.png" width="56" height="56" alt="Cantad" style="display:inline-block;border-radius:14px">
-      <div style="font:600 34px Georgia,'Times New Roman',serif;color:#111;margin-top:12px">Cantad</div>
-      <div style="font:400 16px/1.5 Roboto,Arial,sans-serif;color:#5F6368;margin-top:8px">Gracias por registrarte. Tu acceso, en tres pasos.</div>
+<div style="background:#0A0A0B;padding:36px 14px" bgcolor="#0A0A0B">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:440px;margin:0 auto">
+    <tr><td style="padding:8px 4px 0;text-align:center">
+      <img src="${SITE}/assets/note.png" width="31" height="48" alt="Cantad" style="display:inline-block;height:48px;width:auto">
+      <div style="font:600 44px/1.1 'Cormorant Garamond',Georgia,'Times New Roman',serif;color:#FFFFFF;margin-top:14px">Cantad</div>
+      <div style="font:400 17px/1.45 ${sans};color:#A3A3A8;margin-top:8px">Gracias por registrarte.<br>Tu acceso, en tres toques.</div>
     </td></tr>
-    <tr><td style="padding:20px 28px 8px">
+    <tr><td style="padding:28px 0 4px">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo» y confirma.', conCuenta_(LINKS.grupo, email), 'Unirme')}
-        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', conCuenta_(LINKS.activar, email), 'Activar')}
-        ${paso(3, 'Instala Cantad', 'Toca «Instalar» en Play Store.', LINKS.instalar, 'Instalar')}
+        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo» y confirma.', conCuenta_(LINKS.grupo, email), 'Unirme', true)}
+        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', conCuenta_(LINKS.activar, email), 'Activar', false)}
+        ${paso(3, 'Instala Cantad', 'Toca «Instalar» en Play Store.', LINKS.instalar, 'Instalar', false)}
       </table>
     </td></tr>
-    <tr><td style="padding:8px 28px 32px;text-align:center;font:400 13px/1.5 Roboto,Arial,sans-serif;color:#9AA0A6">
+    <tr><td style="padding:18px 4px 8px;text-align:center;font:400 14px/1.5 ${sans};color:#8A8A90">
       Por ahora Cantad está disponible solo para Android.<br>
       <i style="font-family:Georgia,serif">«Cantad a Jehová cántico nuevo.»</i> Salmo 96:1
     </td></tr>
