@@ -7,7 +7,7 @@
 
 const SITE = 'https://cantad.dexah.lat';
 const LINKS = {
-  grupo: 'https://groups.google.com/g/cantad-testers',
+  grupo: 'https://groups.google.com/g/cantad-testers/about',
   activar: 'https://play.google.com/apps/testing/com.dexah.cantad',
   instalar: 'https://play.google.com/store/apps/details?id=com.dexah.cantad',
 };
