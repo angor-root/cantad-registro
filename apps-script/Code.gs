@@ -105,10 +105,10 @@ function textoPlano_(email) {
   return [
     'Gracias por registrarte en Cantad.',
     '',
-    'Sigue estos tres pasos con tu cuenta ' + email + ':',
+    'Tu acceso, en tres pasos:',
     '1. Únete: ' + conCuenta_(LINKS.grupo, email),
     '2. Activa tu acceso: ' + conCuenta_(LINKS.activar, email),
-    '3. Instala Cantad (revisa que Play Store use ' + email + '): ' + LINKS.instalar,
+    '3. Instala Cantad: ' + LINKS.instalar,
     '',
     'Por ahora Cantad está disponible solo para Android.',
   ].join('\n');
@@ -121,7 +121,7 @@ function html_(email) {
         <tr><td style="padding:18px 20px">
           <div style="font:700 16px Roboto,Arial,sans-serif;color:#111">${n}. ${titulo}</div>
           <div style="font:400 14px/1.5 Roboto,Arial,sans-serif;color:#5F6368;margin-top:4px">${texto}</div>
-          <a href="${url}" style="display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#111;color:#fff;text-decoration:none;font:700 15px Roboto,Arial,sans-serif">${boton}</a>
+          <a href="${url}" style="display:inline-block;margin-top:14px;padding:12px 22px;border-radius:12px;background:#1E88E5;border:1px solid #1E88E5;color:#ffffff;text-decoration:none;font:700 15px Roboto,Arial,sans-serif">${boton}</a>
         </td></tr>
       </table>
     </td></tr>`;
@@ -129,15 +129,15 @@ function html_(email) {
 <div style="background:#F5F5F7;padding:32px 16px">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background:#fff;border-radius:24px">
     <tr><td style="padding:36px 28px 8px;text-align:center">
-      <img src="${SITE}/assets/mail-logo.png" width="31" height="48" alt="Cantad" style="display:inline-block">
+      <img src="${SITE}/assets/apple-touch-icon.png" width="56" height="56" alt="Cantad" style="display:inline-block;border-radius:14px">
       <div style="font:600 34px Georgia,'Times New Roman',serif;color:#111;margin-top:12px">Cantad</div>
-      <div style="font:400 16px/1.5 Roboto,Arial,sans-serif;color:#5F6368;margin-top:8px">Gracias por registrarte. Sigue estos tres pasos con tu cuenta <b style="color:#111">${email}</b>.</div>
+      <div style="font:400 16px/1.5 Roboto,Arial,sans-serif;color:#5F6368;margin-top:8px">Gracias por registrarte. Tu acceso, en tres pasos.</div>
     </td></tr>
     <tr><td style="padding:20px 28px 8px">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo» y confírmalo en la ventana que aparece.', conCuenta_(LINKS.grupo, email), 'Unirme')}
-        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador». Si dice que no está disponible, espera un minuto y vuelve a intentarlo.', conCuenta_(LINKS.activar, email), 'Activar')}
-        ${paso(3, 'Instala Cantad', 'En Play Store, revisa que arriba esté tu cuenta ' + email + ' y toca «Instalar».', LINKS.instalar, 'Instalar')}
+        ${paso(1, 'Únete a Cantad', 'Toca «Unirse al grupo» y confirma.', conCuenta_(LINKS.grupo, email), 'Unirme')}
+        ${paso(2, 'Activa tu acceso', 'Toca «Convertirse en verificador».', conCuenta_(LINKS.activar, email), 'Activar')}
+        ${paso(3, 'Instala Cantad', 'Toca «Instalar» en Play Store.', LINKS.instalar, 'Instalar')}
       </table>
     </td></tr>
     <tr><td style="padding:8px 28px 32px;text-align:center;font:400 13px/1.5 Roboto,Arial,sans-serif;color:#9AA0A6">

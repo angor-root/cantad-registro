@@ -152,7 +152,7 @@ h2{font-size:48px;line-height:1.05}
         <span class="num">1</span>
         <div class="step-body">
           <h3>Únete a Cantad</h3>
-          <p>Se abre Google Groups. Toca <b>«Unirse al grupo»</b> y confírmalo en la ventana que aparece.</p>
+          <p>Toca <b>«Unirse al grupo»</b> y confirma.</p>
           <a class="btn" target="_blank" rel="noopener" href="https://groups.google.com/g/cantad-testers/about" data-url="https://groups.google.com/g/cantad-testers/about">Unirme</a>
         </div>
       </li>
@@ -160,7 +160,7 @@ h2{font-size:48px;line-height:1.05}
         <span class="num">2</span>
         <div class="step-body">
           <h3>Activa tu acceso</h3>
-          <p>Toca <b>«Convertirse en verificador»</b>. Si dice que no está disponible, espera un minuto y vuelve a tocar Activar.</p>
+          <p>Toca <b>«Convertirse en verificador»</b>.</p>
           <div class="wait"><i></i></div>
           <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/apps/testing/com.dexah.cantad" data-url="https://play.google.com/apps/testing/com.dexah.cantad">Activar</a>
         </div>
@@ -169,14 +169,14 @@ h2{font-size:48px;line-height:1.05}
         <span class="num">3</span>
         <div class="step-body">
           <h3>Instala Cantad</h3>
-          <p>En Play Store, revisa que arriba esté tu cuenta <b class="acct"></b> y toca <b>«Instalar»</b>.</p>
+          <p>Toca <b>«Instalar»</b> en Play Store.</p>
           <div class="wait"><i></i></div>
           <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.dexah.cantad">Instalar</a>
         </div>
       </li>
     </ol>
 
-    <p class="foot rise" style="--d:6">También te enviamos estos enlaces a <b id="sent-to"></b>.<br>Entra con esa misma cuenta en Play Store.<br><button type="button" id="reset">Usar otro Gmail</button></p>
+    <p class="foot rise" style="--d:6">Enlaces enviados a <b id="sent-to"></b>.<br><button type="button" id="reset">Usar otro Gmail</button></p>
   </section>
 </main>
 
@@ -213,7 +213,6 @@ const conCuenta = (url, email) => 'https://accounts.google.com/AccountChooser?Em
 
 function showSteps(animate) {
   steps.slice(0, 2).forEach(el => { const a = el.querySelector('.btn'); a.href = conCuenta(a.dataset.url, state.email); });
-  document.querySelectorAll('.acct').forEach(b => b.textContent = state.email);
   $('#v-form').hidden = true;
   $('#sent-to').textContent = state.email;
   const v = $('#v-steps'); v.hidden = false;
