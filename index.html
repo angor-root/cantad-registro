@@ -226,7 +226,9 @@ $('#form').addEventListener('submit', e => {
   if (!GMAIL.test(email)) {
     hint.textContent = email.includes('@') ? 'Tiene que ser una cuenta @gmail.com' : 'Escribe tu Gmail completo';
     hint.classList.add('err');
-    const f = $('#form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    // El temblor va en el campo, no en el form: el form usa la animación de entrada y la perdería
+    const f = $('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    $('#email').focus();
     return;
   }
   $('#go').disabled = true;
@@ -257,6 +259,11 @@ steps.forEach((el, i) => el.querySelector('.btn').addEventListener('click', () =
   render();
   setTimeout(() => { next.classList.remove('waiting', 'locked'); render(); }, WAIT_MS);
 }));
+
+$('#email').addEventListener('input', () => {
+  const h = $('#hint'); if (!h.classList.contains('err')) return;
+  h.classList.remove('err'); h.textContent = 'Usa el Gmail con el que entras a Play Store.';
+});
 
 $('#reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
 
