@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#000000">
 <title>Cantad</title>
 <meta name="description" content="Tus himnarios, en tu bolsillo. Regístrate con tu Gmail e instala Cantad.">
-<link rel="icon" href="assets/icon.png">
+<link rel="icon" type="image/png" href="assets/fav-dark-on-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="assets/fav-light-on-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -103,6 +104,11 @@ h2{font-size:34px}
 .step.waiting .wait{display:block}
 .step.waiting .wait i{animation:fill var(--wait,6s) linear forwards}
 @keyframes fill{to{width:100%}}
+.os-note{width:100%;margin-top:24px;padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);
+  font-size:var(--small);color:var(--muted);text-align:left}
+.os-note b{color:var(--text);font-weight:500}
+.os-note[hidden]{display:none}
+.os-note:not([hidden]) + .card{margin-top:10px}
 .foot{font-size:var(--small);color:var(--muted);margin-top:24px}
 .foot b{color:var(--text);font-weight:500}
 .foot button{background:none;border:0;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:8px}
@@ -120,6 +126,7 @@ h2{font-size:34px}
     <p class="lead rise" style="--d:2">Tus himnarios, en tu bolsillo.</p>
     <p class="verse rise" style="--d:3">«Cantad a Jehová cántico nuevo; cantad a Jehová, toda la tierra.»<span>Salmo 96:1</span></p>
 
+    <p class="os-note rise" style="--d:4" hidden></p>
     <form class="card rise" style="--d:4" id="form" novalidate>
       <label class="field">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
@@ -135,6 +142,7 @@ h2{font-size:34px}
     <h2 class="rise" style="--d:0">Casi listo.</h2>
     <p class="sub rise" style="--d:1">Tres toques y Cantad estará en tu celular.</p>
 
+    <p class="os-note rise" style="--d:2" hidden></p>
     <ol class="steps">
       <li class="step rise" style="--d:3">
         <span class="num">1</span>
@@ -242,6 +250,16 @@ steps.forEach((el, i) => el.querySelector('.btn').addEventListener('click', () =
 }));
 
 $('#reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
+
+// Aviso según el sistema: Cantad solo existe para Android
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPadOS se presenta como Mac
+const osNote = isIOS
+  ? '<b>Por ahora Cantad no está disponible para iPhone.</b> Solo funciona en Android. Igual puedes registrarte.'
+  : !/Android/.test(ua)
+  ? '<b>Estás en una computadora.</b> Cantad funciona en celulares Android. Puedes registrarte aquí y luego instalarla desde tu Android.'
+  : '';
+if (osNote) document.querySelectorAll('.os-note').forEach(n => { n.innerHTML = osNote; n.hidden = false; });
 
 if (state.email) showSteps(false);
 </script>
