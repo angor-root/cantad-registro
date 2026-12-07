@@ -4,281 +4,347 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Cantad</title>
-<meta name="description" content="Tus himnarios, en tu bolsillo. Regístrate con tu Gmail e instala Cantad.">
+<title>Cantad · Himnarios en tu celular</title>
+<meta name="description" content="Cantad reúne los himnarios de la iglesia en una app sencilla, para cantar en el culto y en casa.">
+<meta property="og:title" content="Cantad">
+<meta property="og:description" content="Los himnarios de la iglesia, en tu celular.">
+<meta property="og:image" content="https://cantad.dexah.lat/assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="assets/fav-dark-on-light.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="assets/fav-light-on-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js")</script>
 <style>
-/* local() primero: en Android Roboto ya viene en el sistema y no se descarga */
 @font-face{font-family:R;font-weight:400;font-display:swap;src:local("Roboto"),url(assets/fonts/roboto-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:R;font-weight:500;font-display:swap;src:local("Roboto Medium"),url(assets/fonts/roboto-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:R;font-weight:700;font-display:swap;src:local("Roboto Bold"),url(assets/fonts/roboto-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Cormorant;font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2")}
-
-:root{
-  --accent:#42A5F5;
-  --text:#FFFFFF;
-  --muted:rgba(255,255,255,.64);
-  --glass:rgba(255,255,255,.07);
-  --line:rgba(255,255,255,.12);
-  --ease:cubic-bezier(.2,.8,.2,1);
-  /* Escala tipográfica: solo tres tamaños en todo el sitio, máximo dos por bloque */
-  --display:44px; --body:17px; --small:15px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:#0A0A0B;color:var(--text);font:400 var(--body)/1.45 R,Roboto,system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100svh}
-
-
-main{position:relative;z-index:2;min-height:100svh;display:grid;place-items:center;
-  padding:max(32px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom))}
-.view{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center}
-.view[hidden]{display:none}
-
-/* Entrada: fundido y subida corta, sin desenfoques */
-.rise{opacity:0;transform:translateY(12px);animation:rise .7s var(--ease) forwards;animation-delay:calc(var(--d,0) * 90ms + 150ms)}
-@keyframes rise{to{opacity:1;transform:none}}
-
-@keyframes pop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
-
-h1,h2,.fact{font-size:var(--display);font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.lead{font-size:var(--body);color:var(--muted);margin-top:10px}
-.verse{font-family:Cormorant,Georgia,serif;font-style:italic;font-size:20px;line-height:1.35;color:var(--muted);margin-top:28px}
-.verse span{font-family:R,Roboto,sans-serif;font-style:normal;font-size:var(--small);display:block;margin-top:6px}
-
-/* Tarjeta de vidrio */
-.card{width:100%;margin-top:32px;padding:8px;border-radius:24px;background:var(--glass);
-  border:1px solid var(--line);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
-.field{display:flex;align-items:center;gap:10px;padding:0 16px;height:56px;border-radius:17px;background:rgba(0,0,0,.4);transition:box-shadow .3s}
-.field:focus-within{box-shadow:0 0 0 1.5px var(--accent)}
-.field svg{flex:none;opacity:.6}
-input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text);font:500 var(--body) R,Roboto,system-ui,sans-serif}
-input::placeholder{color:rgba(255,255,255,.4)}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;margin-top:8px;border:0;border-radius:17px;cursor:pointer;
-  background:#fff;color:#000;font:700 var(--body) R,Roboto,system-ui,sans-serif;text-decoration:none;
-  transition:transform .2s var(--ease),opacity .2s,background .3s,color .3s}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.5;pointer-events:none}
-.hint{min-height:22px;margin-top:14px;font-size:var(--small);color:var(--muted)}
-.hint.err{color:#FF8A80}
-.shake{animation:shake .4s}
-@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-
-/* Interludio */
-#interlude{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none}
-#interlude[hidden]{display:none}
-.fact{grid-area:1/1;padding:0 28px;text-align:center;opacity:0}
-.fact small{display:block;margin-top:10px;font-size:var(--body);font-weight:400;letter-spacing:0;color:var(--muted)}
-.fact.on{animation:fact 1.4s var(--ease) forwards}
-@keyframes fact{0%{opacity:0;transform:translateY(14px)}28%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
-.leave{animation:leave .45s var(--ease) forwards}
-@keyframes leave{to{opacity:0;transform:translateY(-10px)}}
-
-/* Pasos */
-h2{font-size:34px}
-.sub{color:var(--muted);margin-top:10px}
-.steps{list-style:none;width:100%;margin-top:28px;display:flex;flex-direction:column;gap:10px;text-align:left}
-.step{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);
-  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-.step-body{flex:1;min-width:0}
-.step-body,.num{transition:opacity .5s var(--ease)}
-.step.locked .step-body,.step.locked .num{opacity:.4}
-.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:var(--small);font-weight:700;
-  background:rgba(255,255,255,.12);transition:background .4s,color .4s,opacity .5s}
-.step.done .num{background:var(--accent);color:#000}
-.step h3{font-size:var(--body);font-weight:700;line-height:28px}
-.step p{font-size:var(--small);color:var(--muted);margin-top:2px}
-.step .btn{height:48px;margin-top:14px;border-radius:14px}
-.step.locked .btn{background:rgba(255,255,255,.12);color:var(--muted);pointer-events:none}
-.step.done .btn{background:rgba(255,255,255,.12);color:var(--text)}
-.wait{height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:14px;overflow:hidden;display:none}
-.wait i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
-.step.waiting .wait{display:block}
-.step.waiting .wait i{animation:fill var(--wait,6s) linear forwards}
-@keyframes fill{to{width:100%}}
-.os-note{width:100%;margin-top:24px;padding:14px 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);
-  font-size:var(--small);color:var(--muted);text-align:left}
-.os-note b{color:var(--text);font-weight:500}
-.os-note[hidden]{display:none}
-.os-note:not([hidden]) + .card{margin-top:10px}
-.foot{font-size:var(--small);color:var(--muted);margin-top:24px}
-.foot b{color:var(--text);font-weight:500}
-.foot button{background:none;border:0;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-top:8px}
-
 @font-face{font-family:CG;font-weight:600;font-display:swap;src:url(assets/fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-.note{height:96px;width:auto;opacity:0;animation:pop .65s cubic-bezier(.34,1.4,.64,1) .1s forwards}
-h1{font-family:CG,Georgia,serif;font-weight:600;font-size:56px;letter-spacing:0;margin-top:20px}
-/* Pasos e interludio con el mismo lenguaje del inicio: serif para lo que se lee, Roboto para lo que se toca */
-h2,.fact{font-family:CG,Georgia,serif;font-weight:600;letter-spacing:0}
-h2{font-size:48px;line-height:1.05}
-.fact{font-size:52px;line-height:1.05}
-.fact{font-variant-numeric:lining-nums;font-feature-settings:"lnum"}
-.fact small{font-family:R,Roboto,sans-serif}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}}
+@font-face{font-family:Cormorant;font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A0A0B;color:#fff;font:400 17px/1.5 R,Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Las tarjetas de atrás de la pila sobresalen a propósito: recortar sin permitir arrastre lateral */
+html,body{overflow-x:hidden;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+:root{--ios:cubic-bezier(.32,.72,0,1)}
+
+header{display:flex;align-items:center;justify-content:space-between;height:64px;padding-top:env(safe-area-inset-top)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font:600 24px CG,Georgia,serif}
+.brand img{height:24px;width:auto}
+header nav a{font-size:15px;color:rgba(255,255,255,.64);text-decoration:none}
+header nav a:hover{color:#fff}
+
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:72px 0 96px}
+.hero .note{height:96px;width:auto}
+h1{font:600 clamp(56px,11vw,104px)/1 CG,Georgia,serif;margin-top:24px}
+.lead{font-size:clamp(19px,2.6vw,24px);color:rgba(255,255,255,.64);margin-top:16px;max-width:520px}
+.cta{display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 28px;margin-top:36px;border-radius:999px;background:#fff;color:#000;font-weight:500;text-decoration:none;transition:transform .3s var(--ios)}
+.cta:hover{background:rgba(255,255,255,.86)}
+.cta:active{transform:scale(.96)}
+.small{font-size:15px;color:rgba(255,255,255,.48);margin-top:12px}
+
+/* Computadora: tres capas del mismo render; --p (0→1) las abre con el scroll */
+.fan{--p:1;display:none;position:relative;width:100%;max-width:880px;aspect-ratio:1600/1334;margin-top:56px}
+.fan img{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+.fan .l{transform:translate(calc((1 - var(--p)) * 28%),calc((1 - var(--p)) * 5%)) scale(calc(.9 + var(--p) * .1));opacity:calc(.2 + var(--p) * .8)}
+.fan .r{transform:translate(calc((var(--p) - 1) * 28%),calc((1 - var(--p)) * 5%)) scale(calc(.9 + var(--p) * .1));opacity:calc(.2 + var(--p) * .8)}
+.fan .c{transform:translateY(calc((1 - var(--p)) * 8%))}
+
+/* Celular: pila estilo iOS; las tarjetas rotan solas de lugar */
+.stack{position:relative;width:100%;height:min(66svh,600px);margin-top:44px}
+.stack img{position:absolute;left:50%;top:0;height:100%;width:auto;aspect-ratio:640/1304;
+  transition:transform .9s var(--ios),filter .9s var(--ios);will-change:transform}
+.stack img[data-pos="0"]{transform:translateX(-50%) scale(1);z-index:3;filter:none}
+.stack img[data-pos="1"]{transform:translateX(-16%) translateY(4%) rotate(7deg) scale(.84);z-index:2;filter:brightness(.3)}
+.stack img[data-pos="2"]{transform:translateX(-84%) translateY(4%) rotate(-7deg) scale(.84);z-index:1;filter:brightness(.3)}
+@media (min-width:760px){.fan{display:block}.stack{display:none}}
+/* Celular: hero compacto para que la pila se vea al abrir */
+@media (max-width:759px){.hero{padding-top:20px}.hero .note{height:56px}h1{font-size:60px;margin-top:14px}.lead{font-size:18px;margin-top:10px}.hero .cta{margin-top:24px}.stack{margin-top:28px}}
+
+/* Funciones: tarjetas estilo bento con la UI real animada */
+.features{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:24px 0 96px}
+.tile{background:#161618;border-radius:28px;padding:32px 32px 0;overflow:hidden;display:flex;flex-direction:column;min-height:440px}
+.tile.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:40px;min-height:340px;padding:40px}
+.tile.wide .txt{flex:1}
+h2{font:600 30px/1.15 CG,Georgia,serif}
+.tile p{color:rgba(255,255,255,.64);margin-top:8px}
+.demo{flex:1;display:flex;align-items:center;justify-content:center;padding:28px 0 32px;font-family:system-ui,-apple-system,Roboto,sans-serif}
+.tile.wide .demo{flex:1.2;padding:0}
+/* Profundidad: la demo va inclinada y se endereza al acercarse al centro de la pantalla (--t: 1 → 0) */
+.demo{perspective:1000px}
+.demo>*{transform:rotateX(calc(var(--t,0) * 16deg)) rotateY(calc(var(--t,0) * -14deg)) translateY(calc(var(--t,0) * 18px));
+  filter:drop-shadow(0 calc(10px + var(--t,0) * 24px) 34px rgba(0,0,0,.55));will-change:transform}
+@media (max-width:759px){.features{grid-template-columns:1fr}.tile.wide{grid-column:auto;flex-direction:column;align-items:stretch;gap:0;padding:28px 24px 0}.tile{padding:28px 24px 0;min-height:0}.tile.wide .demo{padding:28px 0 32px}}
+
+/* 1 · Himnario activo (copia de la tarjeta del inicio) */
+.hb{position:relative;width:100%;max-width:360px;height:188px}
+.hb-card{position:absolute;inset:0;background:#2a2a2c;border-radius:22px;padding:22px 24px;transition:transform .7s var(--ios),opacity .7s var(--ios)}
+.hb-card.out{transform:translateY(-14px) scale(.96);opacity:0}
+.hb-card.in{transform:translateY(18px);opacity:0}
+.hb-card small{font-size:11px;font-weight:600;letter-spacing:.14em;color:rgba(255,255,255,.56)}
+.hb-card b{display:block;font-size:22px;line-height:1.2;margin-top:14px}
+.hb-card span{display:block;font-size:14px;color:rgba(255,255,255,.56);margin-top:6px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:width .5s var(--ios),background .5s}
+.dots i.on{width:18px;background:#fff}
+
+/* 2 · Búsqueda por número */
+.search{width:100%;max-width:340px}
+.field{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;background:#2a2a2c;color:rgba(255,255,255,.4);font-size:16px}
+.field .q{color:#fff;font-weight:600}
+.field .caret{width:2px;height:22px;background:#fff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.result{display:flex;align-items:center;gap:16px;padding:16px 4px;margin-top:8px;border-bottom:1px solid rgba(255,255,255,.08);transition:opacity .4s,transform .5s var(--ios)}
+.result.hide{opacity:0;transform:translateY(8px)}
+.result .n{font-weight:700;font-size:18px;min-width:34px}
+.result b{display:block;font-size:15px}
+.result span{font-size:13px;color:rgba(255,255,255,.56)}
+
+/* 3 · Lectura: tamaño de letra y modo claro/oscuro */
+.read{width:100%;max-width:340px;height:240px;border-radius:20px;background:#1e1e20;color:#fff;padding:22px 24px;overflow:hidden;transition:background .6s ease,color .6s ease}
+.read.light{background:#f5f5f7;color:#111}
+.read .top{display:flex;justify-content:space-between;font-size:13px;opacity:.56}
+.read .tt{font-weight:700;transition:transform .3s var(--ios)}
+.read .tt.tap{transform:scale(1.35)}
+.read p.l{margin-top:14px;font-size:15px;line-height:1.5;color:inherit;transition:font-size .6s var(--ios)}
+.read.big p.l{font-size:21px}
+
+/* 4 · Sin internet */
+.offline{width:100%;max-width:340px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;padding:0 6px 14px}
+.sig{display:flex;align-items:flex-end;gap:3px;height:14px}
+.sig i{width:4px;background:#fff;border-radius:1px;transition:opacity .5s}
+.sig i:nth-child(1){height:5px}.sig i:nth-child(2){height:8px}.sig i:nth-child(3){height:11px}.sig i:nth-child(4){height:14px}
+.offline.off .sig i{opacity:.2}
+.state{font-weight:400;color:rgba(255,255,255,.56);transition:opacity .4s}
+.page{background:#1e1e20;border-radius:20px;padding:22px 24px;height:200px;text-align:center;overflow:hidden}
+.page .num{font-size:52px;font-weight:800;line-height:1;transition:opacity .5s,transform .6s var(--ios)}
+.page .ttl{font-size:14px;font-weight:700;margin-top:12px;transition:opacity .5s .1s,transform .6s var(--ios) .1s}
+.page .ln{font-size:13px;color:rgba(255,255,255,.64);margin-top:10px;line-height:1.5;transition:opacity .5s .2s,transform .6s var(--ios) .2s}
+.page.wait>*{opacity:0;transform:translateY(10px)}
+
+.verse{text-align:center;padding:112px 0;border-top:1px solid rgba(255,255,255,.12)}
+.verse blockquote{font:italic 400 clamp(30px,5vw,48px)/1.25 Cormorant,Georgia,serif}
+.verse cite{display:block;font:400 15px R,Roboto,sans-serif;font-style:normal;color:rgba(255,255,255,.48);margin-top:16px}
+
+.final{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0 120px}
+.final h2{font-size:clamp(44px,8vw,72px);line-height:1.05}
+
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:32px 0 max(32px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);font-size:15px;color:rgba(255,255,255,.48)}
+footer nav{display:flex;gap:24px}
+footer a{text-decoration:none}
+footer a:hover{color:#fff}
+
+/* Animaciones cortas al llegar: una sola vez */
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ios),transform .55s var(--ios);transition-delay:calc(var(--d,0) * 70ms)}
+.js .reveal.in{opacity:1;transform:none}
+.js .verse blockquote span{opacity:.14;transition:opacity .5s ease;transition-delay:calc(var(--i) * 90ms)}
+.js .verse.in blockquote span{opacity:1}
+@media (prefers-reduced-motion:reduce){.js .reveal,.js .verse blockquote span{opacity:1;transform:none;transition:none}.stack img{transition:none}}
 </style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./"><img src="assets/note.png" alt="" width="166" height="256">Cantad</a>
+    <nav><a href="acceder/">Acceder</a></nav>
+  </header>
 
-<main>
-  <!-- 1. Registro -->
-  <section class="view" id="v-form">
-    <img class="note" src="assets/note.png" alt="Cantad" width="166" height="256">
-    <h1 class="rise" style="--d:1">Cantad</h1>
-    <p class="lead rise" style="--d:2">Tus himnarios, en tu bolsillo.</p>
-    <p class="verse rise" style="--d:3">«Cantad a Jehová cántico nuevo; cantad a Jehová, toda la tierra.»<span>Salmo 96:1</span></p>
+  <section class="hero">
+    <img class="note" src="assets/note.png" alt="" width="166" height="256">
+    <h1>Cantad</h1>
+    <p class="lead">Los himnarios de la iglesia, en tu celular.</p>
+    <a class="cta" href="acceder/">Probar la beta</a>
+    <p class="small">Gratis · Android</p>
 
-    <p class="os-note rise" style="--d:4" hidden></p>
-    <form class="card rise" style="--d:4" id="form" novalidate>
-      <label class="field">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
-        <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="tu.nombre@gmail.com" aria-label="Tu Gmail">
-      </label>
-      <button class="btn" id="go" type="submit">Obtener Cantad</button>
-    </form>
-    <p class="hint rise" style="--d:5" id="hint" aria-live="polite">Usa el Gmail con el que entras a Play Store.</p>
+    <div class="fan" id="fan" role="img" aria-label="Cantad en tres celulares: inicio, un himno abierto y la búsqueda por número">
+      <img class="l" src="assets/img/tel-a.webp" alt="" width="1600" height="1334" loading="lazy">
+      <img class="r" src="assets/img/tel-c.webp" alt="" width="1600" height="1334" loading="lazy">
+      <img class="c" src="assets/img/tel-b.webp" alt="" width="1600" height="1334" loading="lazy">
+    </div>
+    <div class="stack" id="stack" role="img" aria-label="Cantad en tres celulares: un himno abierto, el inicio y la búsqueda por número">
+      <img data-pos="0" src="assets/img/frente-b.webp" alt="" width="640" height="1304" loading="lazy">
+      <img data-pos="1" src="assets/img/frente-c.webp" alt="" width="640" height="1304" loading="lazy">
+      <img data-pos="2" src="assets/img/frente-a.webp" alt="" width="640" height="1304" loading="lazy">
+    </div>
   </section>
 
-  <!-- 2. Pasos -->
-  <section class="view" id="v-steps" hidden>
-    <h2 class="rise" style="--d:1">Casi listo.</h2>
-    <p class="sub rise" style="--d:2">Tres toques y Cantad estará en tu celular.</p>
-
-    <p class="os-note rise" style="--d:2" hidden></p>
-    <ol class="steps">
-      <li class="step rise" style="--d:3">
-        <span class="num">1</span>
-        <div class="step-body">
-          <h3>Únete a Cantad</h3>
-          <p>Toca <b>«Unirse al grupo»</b> y confirma.</p>
-          <a class="btn" target="_blank" rel="noopener" href="https://groups.google.com/g/cantad-testers/about" data-url="https://groups.google.com/g/cantad-testers/about">Unirme</a>
-        </div>
-      </li>
-      <li class="step locked rise" style="--d:4">
-        <span class="num">2</span>
-        <div class="step-body">
-          <h3>Activa tu acceso</h3>
-          <p>Toca <b>«Convertirse en verificador»</b>.</p>
-          <div class="wait"><i></i></div>
-          <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/apps/testing/com.dexah.cantad" data-url="https://play.google.com/apps/testing/com.dexah.cantad">Activar</a>
-        </div>
-      </li>
-      <li class="step locked rise" style="--d:5">
-        <span class="num">3</span>
-        <div class="step-body">
-          <h3>Instala Cantad</h3>
-          <p>Toca <b>«Instalar»</b> en Play Store.</p>
-          <div class="wait"><i></i></div>
-          <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.dexah.cantad">Instalar</a>
-        </div>
-      </li>
-    </ol>
-
-    <p class="foot rise" style="--d:6">Enlaces enviados a <b id="sent-to"></b>.<br><button type="button" id="reset">Usar otro Gmail</button></p>
+  <section class="features">
+    <article class="tile wide reveal">
+      <div class="txt"><h2>Todos tus himnarios</h2><p>Cinco himnarios en una sola app. Cambia de uno a otro en un toque.</p></div>
+      <div class="demo"><div style="width:100%;max-width:360px">
+        <div class="hb" id="hb"></div>
+        <div class="dots" id="hbdots"></div>
+      </div></div>
+    </article>
+    <article class="tile reveal" style="--d:1">
+      <h2>Cualquier himno, al instante</h2><p>Escribe el número y listo.</p>
+      <div class="demo"><div class="search">
+        <div class="field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="q" id="q"></span><i class="caret"></i><span id="ph">Buscar por número</span></div>
+        <div class="result hide" id="res"><span class="n" id="rn"></span><div><b id="rt"></b><span>Himnario Majestuoso</span></div></div>
+      </div></div>
+    </article>
+    <article class="tile reveal" style="--d:2">
+      <h2>Hecho para leer</h2><p>Letra grande y modo claro u oscuro.</p>
+      <div class="demo"><div class="read" id="read">
+        <div class="top"><span>Himnario Majestuoso · 64</span><span class="tt" id="tt">Tт</span></div>
+        <p class="l">¡Santo! ¡Santo! ¡Santo! Señor omnipotente, siempre el labio mío loores te dará.</p>
+      </div></div>
+    </article>
+    <article class="tile wide reveal" style="--d:3">
+      <div class="txt"><h2>Sin internet</h2><p>Las letras viven en tu celular. En el templo, en el campo o en el avión.</p></div>
+      <div class="demo"><div class="offline" id="off">
+        <div class="bar"><span>9:41</span><span class="state" id="st">Sin conexión</span><span class="sig"><i></i><i></i><i></i><i></i></span></div>
+        <div class="page wait" id="pg"><div class="num">76</div><div class="ttl">CASTILLO FUERTE ES NUESTRO DIOS</div><div class="ln">Castillo fuerte es nuestro Dios, defensa y buen escudo…</div></div>
+      </div></div>
+    </article>
   </section>
-</main>
 
-<div id="interlude" hidden>
-  <p class="fact">2.122 himnos.<small>En un solo lugar.</small></p>
-  <p class="fact">Español y quechua.<small>Tus himnarios, lado a lado.</small></p>
-  <p class="fact">Sin internet.<small>Siempre contigo.</small></p>
+  <section class="verse" id="verse">
+    <blockquote id="words">«Cantad a Jehová cántico nuevo; cantad a Jehová, toda la tierra.»</blockquote>
+    <cite>Salmo 96:1</cite>
+  </section>
+
+  <section class="final">
+    <h2 class="reveal">Pruébala hoy.</h2>
+    <a class="cta reveal" style="--d:1" href="acceder/">Probar la beta</a>
+    <p class="small reveal" style="--d:2">Gratis · Android</p>
+  </section>
+
+  <footer>
+    <span>© 2026 Cantad</span>
+    <nav>
+      <a href="https://www.instagram.com/rgn.cantad" target="_blank" rel="noopener">Instagram</a>
+      <a href="privacidad/">Privacidad</a>
+      <a href="mailto:rgn.cantad@gmail.com">Contacto</a>
+    </nav>
+  </footer>
 </div>
 
 <script>
-// URL /exec del Apps Script. Vacía = vista previa: no envía nada.
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyPa6Z-7lxDVRyp5NMmtY3WS6wV-2_qPMDC5ePIBu-o43_1clbbQbXjWkVC7V6EhjBUaA/exec';
-const GMAIL = /^[a-z0-9](?:[a-z0-9.+_-]*[a-z0-9])?@gmail\.com$/;
-const WAIT_MS = 6000; // margen para que Google registre la unión al grupo antes de activar
-const KEY = 'cantad-registro';
+(() => {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = v => Math.min(1, Math.max(0, v));
 
-const $ = s => document.querySelector(s);
-const steps = [...document.querySelectorAll('.step')];
-let state = JSON.parse(localStorage.getItem(KEY) || '{}'); // {email, done:[i...]}
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+  // Versículo: una palabra por <span> para encenderlas en cadena
+  const box = document.getElementById("words");
+  box.innerHTML = box.textContent.split(" ").map((w, i) => `<span style="--i:${i}">${w}</span>`).join(" ");
 
-function render() {
-  const done = state.done || [];
-  steps.forEach((el, i) => {
-    el.classList.toggle('done', done.includes(i));
-    if (!el.classList.contains('waiting')) el.classList.toggle('locked', i > 0 && !done.includes(i - 1));
-  });
-}
+  // Entradas cortas, una sola vez
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -12% 0px" });
+  document.querySelectorAll(".reveal, .verse").forEach(el => io.observe(el));
 
-// Abre Google ya con la cuenta registrada (si no hay sesión, pide entrar con ese correo).
-// shortcut: AccountChooser no está documentado por Google; si falla en pruebas, volver a los enlaces directos.
-const conCuenta = (url, email) => 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(email) +
-  '&continue=' + encodeURIComponent(url + (url.includes('?') ? '&' : '?') + 'authuser=' + encodeURIComponent(email));
 
-function showSteps(animate) {
-  steps.slice(0, 2).forEach(el => { const a = el.querySelector('.btn'); a.href = conCuenta(a.dataset.url, state.email); });
-  $('#v-form').hidden = true;
-  $('#sent-to').textContent = state.email;
-  const v = $('#v-steps'); v.hidden = false;
-  if (!animate) v.querySelectorAll('.rise').forEach(e => e.style.animationDelay = '0ms');
-  render();
-}
+  // Tarjetas de funciones: cada demo corre en bucle solo mientras se ve
+  const demo = (el, run) => {
+    let on = false, stop = 0;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; const id = ++stop; run(() => on && id === stop); }
+      else if (!e.isIntersecting) { on = false; stop++; }
+    }, { threshold: .35 }).observe(el);
+  };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
-$('#form').addEventListener('submit', e => {
-  e.preventDefault();
-  const email = $('#email').value.trim().toLowerCase();
-  const hint = $('#hint');
-  if (!GMAIL.test(email)) {
-    hint.textContent = email.includes('@') ? 'Tiene que ser una cuenta @gmail.com' : 'Escribe tu Gmail completo';
-    hint.classList.add('err');
-    // El temblor va en el campo, no en el form: el form usa la animación de entrada y la perdería
-    const f = $('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
-    $('#email').focus();
-    return;
+  // 1 · Himnarios reales de la app
+  const books = [["Himnario Majestuoso","Español · 636 himnos"],["Himnario Bautista","Español · 530 himnos"],["Himnario Gracia","Español · 114 himnos"],["Himnario Celebremos su Gloria","Español · 652 himnos"],["Diosman Pusakuq Takikuna","Quechua · 190 himnos"]];
+  const hb = document.getElementById("hb"), dots = document.getElementById("hbdots");
+  dots.innerHTML = books.map(() => "<i></i>").join("");
+  const card = ([n, d]) => { const c = document.createElement("div"); c.className = "hb-card"; c.innerHTML = `<small>HIMNARIO ACTIVO</small><b>${n}</b><span>${d}</span>`; return c; };
+  let bi = 0; hb.append(card(books[0])); dots.children[0].classList.add("on");
+
+  // 3 · Letra de "Santo, santo, santo" (Heber/Cabrera, dominio público)
+  const read = document.getElementById("read"), tt = document.getElementById("tt");
+  // 4 · Sin internet
+  const off = document.getElementById("off"), pg = document.getElementById("pg"), st = document.getElementById("st");
+  // 2 · Búsqueda
+  const q = document.getElementById("q"), ph = document.getElementById("ph"), res = document.getElementById("res");
+
+  if (still) {
+    res.classList.remove("hide"); q.textContent = "23"; ph.hidden = true;
+    document.getElementById("rn").textContent = "23"; document.getElementById("rt").textContent = "MARAVILLOSO ES ÉL";
+    off.classList.add("off"); pg.classList.remove("wait"); return;
   }
-  $('#go').disabled = true;
-  state = { email, done: [] }; save();
 
-  // no-cors: Apps Script no responde con CORS; el registro nunca bloquea el acceso.
-  if (SCRIPT_URL) fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ email }) }).catch(() => {});
+  demo(hb, async alive => {
+    while (alive()) {
+      await wait(2400); if (!alive()) break;
+      const old = hb.lastChild; bi = (bi + 1) % books.length;
+      const nu = card(books[bi]); nu.classList.add("in"); hb.append(nu);
+      nu.offsetWidth; // fuerza el estilo inicial antes de animar, sin depender de requestAnimationFrame
+      nu.classList.remove("in"); old.classList.add("out");
+      [...dots.children].forEach((d, i) => d.classList.toggle("on", i === bi));
+      setTimeout(() => old.remove(), 750);
+    }
+  });
 
-  $('#v-form').classList.add('leave');
-  setTimeout(playInterlude, 550);
-});
+  demo(res.parentNode, async alive => {
+    const hymns = [["23","MARAVILLOSO ES ÉL"],["100","DAME AGUA"],["64","SANTO, SANTO, SANTO"]];
+    for (let k = 0; alive(); k = (k + 1) % hymns.length) {
+      const [n, t] = hymns[k];
+      res.classList.add("hide"); q.textContent = ""; ph.hidden = false; await wait(700);
+      for (const ch of n) { if (!alive()) return; ph.hidden = true; q.textContent += ch; await wait(260); }
+      document.getElementById("rn").textContent = n; document.getElementById("rt").textContent = t;
+      res.classList.remove("hide"); await wait(2200);
+    }
+  });
 
-function playInterlude() {
-  $('#v-form').hidden = true;
-  const box = $('#interlude'); box.hidden = false;
-  const facts = [...box.children];
-  const gap = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1300;
-  facts.forEach((f, i) => setTimeout(() => f.classList.add('on'), i * gap));
-  setTimeout(() => { box.hidden = true; showSteps(true); }, facts.length * gap + (gap && 300));
-}
+  demo(read, async alive => {
+    while (alive()) {
+      await wait(1200); tt.classList.add("tap"); await wait(200); tt.classList.remove("tap"); read.classList.add("big");
+      await wait(1800); read.classList.add("light");
+      await wait(1800); tt.classList.add("tap"); await wait(200); tt.classList.remove("tap"); read.classList.remove("big");
+      await wait(1400); read.classList.remove("light");
+    }
+  });
 
-steps.forEach((el, i) => el.querySelector('.btn').addEventListener('click', () => {
-  state.done = [...new Set([...(state.done || []), i])]; save();
-  const next = steps[i + 1];
-  if (!next || !next.classList.contains('locked')) return render();
-  next.style.setProperty('--wait', WAIT_MS + 'ms');
-  next.classList.add('waiting');
-  render();
-  setTimeout(() => { next.classList.remove('waiting', 'locked'); render(); }, WAIT_MS);
-}));
+  demo(off, async alive => {
+    while (alive()) {
+      off.classList.remove("off"); st.style.opacity = 0; pg.classList.add("wait"); await wait(1200);
+      off.classList.add("off"); st.style.opacity = 1; await wait(900);
+      pg.classList.remove("wait"); await wait(3000);
+    }
+  });
 
-$('#email').addEventListener('input', () => {
-  const h = $('#hint'); if (!h.classList.contains('err')) return;
-  h.classList.remove('err'); h.textContent = 'Usa el Gmail con el que entras a Play Store.';
-});
+  // Inclinación de las demos según su posición en pantalla
+  const demos = [...document.querySelectorAll(".demo")];
+  let tq = false;
+  const tilt = () => {
+    tq = false;
+    demos.forEach(d => {
+      const r = d.getBoundingClientRect(), c = (r.top + r.height / 2) / innerHeight; // 0 arriba, 1 abajo
+      d.style.setProperty("--t", clamp((c - 0.35) / 0.65).toFixed(3));
+    });
+  };
+  addEventListener("scroll", () => { if (!tq) { tq = true; requestAnimationFrame(tilt); } }, { passive: true });
+  tilt();
 
-$('#reset').addEventListener('click', () => { localStorage.removeItem(KEY); location.reload(); });
+  if (still) return;
 
-// Aviso según el sistema: Cantad solo existe para Android
-const ua = navigator.userAgent;
-const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // iPadOS se presenta como Mac
-const osNote = isIOS
-  ? '<b>Por ahora Cantad no está disponible para iPhone.</b> Solo funciona en Android. Igual puedes registrarte.'
-  : !/Android/.test(ua)
-  ? '<b>Estás en una computadora.</b> Cantad funciona en celulares Android. Puedes registrarte aquí y luego instalarla desde tu Android.'
-  : '';
-if (osNote) document.querySelectorAll('.os-note').forEach(n => { n.innerHTML = osNote; n.hidden = false; });
+  // Computadora: el abanico se abre según cuánto entró en pantalla (suavizado)
+  const fan = document.getElementById("fan");
+  let cur = 0, running = false;
+  const tick = () => {
+    const r = fan.getBoundingClientRect();
+    const t = clamp((innerHeight - r.top) / (innerHeight * 0.7));
+    cur += (t - cur) * 0.08;
+    if (Math.abs(t - cur) < 0.001) cur = t;
+    fan.style.setProperty("--p", cur.toFixed(4));
+    if (cur !== t) requestAnimationFrame(tick); else running = false;
+  };
+  const wake = () => { if (!running && fan.offsetParent) { running = true; requestAnimationFrame(tick); } };
+  fan.style.setProperty("--p", 0);
+  addEventListener("scroll", wake, { passive: true });
+  addEventListener("resize", wake);
+  setTimeout(wake, 300);
 
-if (state.email) showSteps(false);
+  // Celular: la tarjeta de la derecha pasa al frente cada 3 s, solo si se ve
+  const cards = [...document.querySelectorAll("#stack img")];
+  let visible = false, timer;
+  const turn = () => cards.forEach(c => c.dataset.pos = (+c.dataset.pos + 2) % 3);
+  const loop = () => { clearInterval(timer); if (visible && !document.hidden) timer = setInterval(turn, 3000); };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; loop(); }).observe(document.getElementById("stack"));
+  document.addEventListener("visibilitychange", loop);
+})();
 </script>
 </body>
 </html>
